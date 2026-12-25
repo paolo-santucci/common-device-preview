@@ -11,7 +11,7 @@ out="$DEVICE_PREVIEW_OUT"
 export PATH="/opt/maestro/bin:$PATH"
 mkdir -p "$out"
 
-# shellcheck disable=SC2329 # called by the trap
+# shellcheck disable=SC2317,SC2329 # called by the trap
 finish() {
     local status=$?
     if [[ -n "${ANDROID_SERIAL:-}" ]]; then android-headless stop >/dev/null || true; fi
