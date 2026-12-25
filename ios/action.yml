@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+name: Device preview, iOS
+description: Build an app for a throwaway iOS simulator, run a Maestro flow on it, keep the screenshots
+
+# For a macos-15 job, after actions/checkout and the steps that install the
+# project's toolchain (a JDK, Flutter, Node.js, Rust targets).
+
+inputs:
+  app-id:
+    description: 'Application id (bundle identifier); the flow reads it as ${APP_ID}'
+    required: true
+  flow:
+    description: 'Maestro flow to run, a .yaml file under .maestro/'
+    required: false
+    default: '.maestro/preview.yaml'
+  hook:
+    description: 'Project script called with build, then with install'
+    required: false
+    default: 'device-preview/ios.sh'
+  xcode:
+    description: 'Xcode version prefix, such as 26; empty for the runner default'
+    required: false
+    default: ''
+  log-screenshots:
+    description: 'Also print the screenshots to the job log as base64'
+    required: false
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - name: Validate the inputs and install Maestro
+      shell: bash
+      env:
+        HOOK: ${{ inputs.hook }}
+        FLOW: ${{ inputs.flow }}
+        APP_ID: ${{ inputs.app-id }}
+      run: bash "$GITHUB_ACTION_PATH/../lib/prepare.sh" ios
+
+    - name: Build and install on the simulator
+      shell: bash
+      env:
+        HOOK: ${{ inputs.hook }}
+        XCODE: ${{ inputs.xcode }}
+      run: bash "$GITHUB_ACTION_PATH/run.sh" build
+
+    - name: Run the flow
+      shell: bash
+      env:
+        FLOW: ${{ inputs.flow }}
+        APP_ID: ${{ inputs.app-id }}
+      run: bash "$GITHUB_ACTION_PATH/run.sh" flow
+
+    - name: Show the hook's logs
+      if: failure()
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/../lib/report.sh" logs ios
+
+    - name: Print the accessible text of the last screen
+      if: always()
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/../lib/report.sh" text ios
+
+    - name: Print the screenshots to the log
+      if: always() && inputs.log-screenshots == 'true'
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/../lib/report.sh" screenshots ios
+
+    - name: Keep what the flow saw
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      with:
+        name: device-preview-ios
+        path: .device-preview-out/ios/
+        include-hidden-files: true
+        if-no-files-found: warn
+        retention-days: 14

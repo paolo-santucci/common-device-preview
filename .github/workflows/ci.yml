@@ -1,0 +1,63 @@
+name: CI
+
+# The scripts' tests, then both actions for real against the system Settings
+# app: this is what proves a change before the projects pick it up.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Runner images, emulators and simulators change under us.
+    - cron: '43 5 * * 2'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash tests/run.sh
+      - name: shellcheck
+        run: |
+          find . -name '*.sh' -not -path './.git/*' -print0 \
+            | xargs -0 shellcheck --external-sources --source-path=SCRIPTDIR --source-path=.
+
+  android:
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # Any project's image will do: its emulator is what is tested.
+      - uses: ./android
+        with:
+          project: foglietto
+          app-id: com.android.settings
+          flow: .maestro/selftest-android.yaml
+          hook: tests/hook.sh
+
+  ios:
+    needs: test
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./ios
+        with:
+          app-id: com.apple.Preferences
+          flow: .maestro/selftest-ios.yaml
+          hook: tests/hook.sh

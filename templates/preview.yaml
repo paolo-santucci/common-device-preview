@@ -1,0 +1,12 @@
+# The default Device preview flow: open the app and look at its first screens.
+# Both platforms run it; APP_ID comes from the workflow. Select elements by
+# their visible text or accessible name. Reference: https://docs.maestro.dev
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+# TODO: a text that is on screen once the app is ready
+- extendedWaitUntil:
+    visible: '@READY_TEXT@'
+    timeout: 90000
+- takeScreenshot: 01-start

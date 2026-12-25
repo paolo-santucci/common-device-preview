@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+name: Device preview, Android
+description: Build an app in its development container, run a Maestro flow on the headless emulator, keep the screenshots
+
+# For an ubuntu-24.04 job, after actions/checkout. The project has a
+# container built on common-container with the android-emulator stack.
+
+inputs:
+  project:
+    description: 'Container project name: <project>-bootstrap is its bootstrap'
+    required: true
+  app-id:
+    description: 'Application id (applicationId); the flow reads it as ${APP_ID}'
+    required: true
+  flow:
+    description: 'Maestro flow to run, a .yaml file under .maestro/'
+    required: false
+    default: '.maestro/preview.yaml'
+  hook:
+    description: 'Project script called with build, then with install'
+    required: false
+    default: 'device-preview/android.sh'
+  image:
+    description: 'Development image (default ghcr.io/paolo-santucci/<project>:latest)'
+    required: false
+    default: ''
+  bootstrap-args:
+    description: 'More options for the bootstrap, separated by spaces'
+    required: false
+    default: ''
+  container-env:
+    description: 'NAME=VALUE lines for the container; the checkout is /workspace. Never a secret'
+    required: false
+    default: ''
+  attempts:
+    description: 'How many times to try the flow: a hosted emulator drops adb now and then'
+    required: false
+    default: '3'
+  log-screenshots:
+    description: 'Also print the screenshots to the job log as base64'
+    required: false
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - name: Validate the inputs and install Maestro
+      shell: bash
+      env:
+        HOOK: ${{ inputs.hook }}
+        FLOW: ${{ inputs.flow }}
+        APP_ID: ${{ inputs.app-id }}
+      run: bash "$GITHUB_ACTION_PATH/../lib/prepare.sh" android
+
+    - name: Build, install and run the flow on the headless emulator
+      shell: bash
+      env:
+        PROJECT: ${{ inputs.project }}
+        IMAGE: ${{ inputs.image }}
+        BOOTSTRAP_ARGS: ${{ inputs.bootstrap-args }}
+        CONTAINER_ENV: ${{ inputs.container-env }}
+        HOOK: ${{ inputs.hook }}
+        FLOW: ${{ inputs.flow }}
+        APP_ID: ${{ inputs.app-id }}
+        ATTEMPTS: ${{ inputs.attempts }}
+      run: bash "$GITHUB_ACTION_PATH/run.sh"
+
+    - name: Show the hook's logs
+      if: failure()
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/../lib/report.sh" logs android
+
+    - name: Print the accessible text of the last screen
+      if: always()
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/../lib/report.sh" text android
+
+    - name: Print the screenshots to the log
+      if: always() && inputs.log-screenshots == 'true'
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/../lib/report.sh" screenshots android
+
+    - name: Keep what the flow saw
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      with:
+        name: device-preview-android
+        path: .device-preview-out/android/
+        include-hidden-files: true
+        if-no-files-found: warn
+        retention-days: 14

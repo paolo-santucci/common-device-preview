@@ -1,0 +1,12 @@
+# Merge this entry into the project's .github/dependabot.yml: a pull request
+# when common-device-preview changes. Its Device preview run proves the update.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    allow:
+      - dependency-name: 'paolo-santucci/common-device-preview*'
+    commit-message:
+      prefix: "chore(device-preview)"
