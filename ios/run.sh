@@ -45,8 +45,8 @@ case "${1:-}" in
     build)
         select_xcode
         xcodebuild -version
-        bash "$HOOK" build
         boot_simulator
+        bash "$HOOK" build
         bash "$HOOK" install
         ;;
     flow)

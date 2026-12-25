@@ -53,7 +53,7 @@ then with `install`. It exits non-zero on failure. `*.log` files it leaves in
 | | `device-preview/android.sh` | `device-preview/ios.sh` |
 | --- | --- | --- |
 | Runs in | the development container, after `<project>-bootstrap` | the macOS runner |
-| `build` | before the emulator starts | before the simulator boots |
+| `build` | before the emulator starts | the simulator is booted, `DEVICE_PREVIEW_UDID` set |
 | `install` | `ANDROID_SERIAL` set, `adb` on `PATH` | `DEVICE_PREVIEW_UDID` set |
 
 The flow launches the app itself (`launchApp`) and gets its id as `${APP_ID}`,
@@ -76,6 +76,9 @@ version prefix such as `26`), `attempts` (Android).
   a public repository are public.
 - **Screenshots in the log.** They are also printed as base64, for sessions
   whose network cannot reach the artifact store.
+- **macOS runners can be scarce.** GitHub cancels a job that no runner has
+  picked up after about 15 minutes: the job shows as cancelled with no steps.
+  Re-run it later; it says nothing about the app.
 - **Not a device.** Gestures, performance and hardware features still need a
   real phone.
 
