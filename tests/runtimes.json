@@ -1,0 +1,13 @@
+{"runtimes": [
+  {"platform": "iOS", "version": "26.2", "isAvailable": true, "identifier": "rt.26-2", "supportedDeviceTypes": [
+    {"name": "iPhone 17 Pro Max", "identifier": "dt.iPhone-17-Pro-Max"},
+    {"name": "iPhone 17", "identifier": "dt.iPhone-17"},
+    {"name": "iPhone 11", "identifier": "dt.iPhone-11"}]},
+  {"platform": "iOS", "version": "18.5", "isAvailable": true, "identifier": "rt.18-5", "supportedDeviceTypes": [
+    {"name": "iPhone 16", "identifier": "dt.iPhone-16"},
+    {"name": "iPhone 8", "identifier": "dt.iPhone-8"},
+    {"name": "iPad (10th generation)", "identifier": "dt.iPad-10"}]},
+  {"platform": "iOS", "version": "17.0", "isAvailable": false, "identifier": "rt.17-0", "supportedDeviceTypes": [
+    {"name": "iPhone 15", "identifier": "dt.iPhone-15"}]},
+  {"platform": "tvOS", "version": "18.5", "isAvailable": true, "identifier": "rt.tv-18-5", "supportedDeviceTypes": []}
+]}

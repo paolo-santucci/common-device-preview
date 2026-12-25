@@ -1,0 +1,7 @@
+appId: ${APP_ID}
+---
+- launchApp
+- extendedWaitUntil:
+    visible: 'General'
+    timeout: 90000
+- takeScreenshot: 01-settings
