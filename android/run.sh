@@ -5,7 +5,7 @@
 # KVM, bootstraps it and runs android/in-container.sh in it.
 #
 # Reads PROJECT, IMAGE, BOOTSTRAP_ARGS, CONTAINER_ENV, HOOK, FLOW, APP_ID,
-# ATTEMPTS, and what lib/prepare.sh exported.
+# MEMORY, ATTEMPTS, and what lib/prepare.sh exported.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -13,6 +13,7 @@ die() { printf 'device-preview: %s\n' "$*" >&2; exit 1; }
 
 [[ "$PROJECT" =~ ^[a-z0-9][a-z0-9-]*$ ]] || die "project is not a container project name"
 [[ "$ATTEMPTS" =~ ^[1-9]$ ]] || die "attempts must be a number from 1 to 9"
+[[ "$MEMORY" =~ ^[1-9][0-9]{3,4}$ ]] || die "memory must be a number of MB, such as 4096"
 image="${IMAGE:-ghcr.io/paolo-santucci/$PROJECT:latest}"
 
 # Room for the image, the SDK and the system image.
@@ -43,7 +44,7 @@ in_box() {
         -e MAESTRO_CLI_NO_ANALYTICS \
         -e MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED \
         -e MAESTRO_DISABLE_UPDATE_CHECK \
-        -e HOOK -e FLOW -e APP_ID -e ATTEMPTS \
+        -e HOOK -e FLOW -e APP_ID -e MEMORY -e ATTEMPTS \
         -e DEVICE_PREVIEW_OUT=/workspace/.device-preview-out/android \
         "${env_args[@]}" -w /workspace "$image" "$@"
 }
