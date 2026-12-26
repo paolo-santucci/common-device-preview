@@ -45,6 +45,28 @@ refused 'does not exist' HOOK=other.sh
 refused 'application id' 'APP_ID=a b'
 echo "ok: input validation"
 
+# A failed flow says why, once per attempt, and keeps Maestro's exit status.
+mkdir -p "$work/bin" "$work/flow/debug"
+cat > "$work/bin/maestro" <<'SH'
+#!/usr/bin/env bash
+printf '10:00 [ERROR] reason %s\n10:00 [INFO ] noise\n' "$REASON" >> "$FLOW_OUT/debug/maestro.log"
+exit 3
+SH
+chmod +x "$work/bin/maestro"
+flow() {
+    REASON="$1" FLOW_OUT="$work/flow" PATH="$work/bin:$PATH" \
+        bash -euc '. lib/flow.sh; dp_maestro_test dev "$FLOW_OUT" a.yaml a.b || exit $?'
+}
+for reason in first second; do
+    status=0
+    flow "$reason" > "$work/log" || status=$?
+    [[ "$status" == 3 ]] || fail "flow exit status $status"
+    [[ "$(grep -c 'reason' "$work/log")" == 1 ]] || fail "reasons: $(<"$work/log")"
+    grep -q "reason $reason" "$work/log" || fail "wrong reason: $(<"$work/log")"
+    if grep -q noise "$work/log"; then fail "prints more than errors"; fi
+done
+echo "ok: why a flow failed"
+
 pick() { python3 ios/pick-simulator.py "$1" < tests/runtimes.json; }
 [[ "$(pick 18.5)" == "rt.18-5 dt.iPhone-16" ]] || fail "SDK 18.5: $(pick 18.5)"
 [[ "$(pick 26.2)" == "rt.26-2 dt.iPhone-17" ]] || fail "SDK 26.2: $(pick 26.2)"

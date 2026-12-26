@@ -24,10 +24,14 @@ trap finish EXIT
 # each other, and a starved emulator stops answering adb.
 bash "$HOOK" build
 
-ANDROID_SERIAL=$(android-headless start)
+# minima's emulator, with the memory its AVD gets by default, dropped adb
+# ("device offline") in 26 first attempts out of 27; with 4096 MB in none of 5.
+ANDROID_SERIAL=$(android-headless start -- -memory "$MEMORY")
 export ANDROID_SERIAL
 adb="${ANDROID_HOME:-$HOME/Android/Sdk}/platform-tools/adb"
 export PATH="${adb%/*}:$PATH"
+
+echo "device-preview: the emulator has $(adb shell grep MemTotal /proc/meminfo || true)"
 
 # A software-rendered emulator on a hosted runner is slow enough for "not
 # responding" dialogs, which would cover the application.

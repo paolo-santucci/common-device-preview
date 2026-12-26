@@ -63,13 +63,17 @@ so one flow serves both platforms even when the ids differ.
 
 Each `action.yml` documents its inputs. The ones a project may need beyond the
 template: `bootstrap-args` and `container-env` (Android), `xcode` (iOS, a
-version prefix such as `26`), `attempts` (Android).
+version prefix such as `26`), `memory` and `attempts` (Android).
 
 ## What to know
 
-- **Android retries.** A hosted emulator sometimes drops its adb connection a
-  few seconds into a flow ("device offline"); the cause is not established.
-  The flow gets three attempts and every one is logged.
+- **Android memory.** The emulated phone gets 4 GB (`memory`). With the
+  default of its AVD, minima's emulator dropped its adb connection a few
+  seconds into almost every flow ("device offline"); with 4 GB it stopped.
+- **Android retries.** The flow gets three attempts and every one is logged. A
+  flow that keeps passing only on a later attempt has a cause: look for it.
+- **Why a flow failed.** After each failed attempt the job log prints the
+  errors of Maestro's debug log.
 - **Licences.** The Android action accepts the Android SDK licences inside its
   throwaway container. Nothing is published from it.
 - **Secrets.** The actions need none. Do not pass any: screenshots and logs of

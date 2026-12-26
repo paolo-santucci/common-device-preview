@@ -32,8 +32,12 @@ inputs:
     description: 'NAME=VALUE lines for the container; the checkout is /workspace. Never a secret'
     required: false
     default: ''
+  memory:
+    description: 'Memory of the emulated phone, in MB. With the default of the AVD a heavy app makes it drop adb'
+    required: false
+    default: '4096'
   attempts:
-    description: 'How many times to try the flow: a hosted emulator drops adb now and then'
+    description: 'How many times to try the flow. More than one failed attempt is a defect to look into'
     required: false
     default: '3'
   log-screenshots:
@@ -62,6 +66,7 @@ runs:
         HOOK: ${{ inputs.hook }}
         FLOW: ${{ inputs.flow }}
         APP_ID: ${{ inputs.app-id }}
+        MEMORY: ${{ inputs.memory }}
         ATTEMPTS: ${{ inputs.attempts }}
       run: bash "$GITHUB_ACTION_PATH/run.sh"
 
