@@ -53,6 +53,9 @@ case "${1:-}" in
         # shellcheck source=lib/flow.sh
         . "$root/lib/flow.sh"
         export PATH="$MAESTRO_HOME_DIR/bin:$PATH"
+        # Milliseconds. Maestro starts its driver with xcodebuild, which on a
+        # loaded hosted Mac can outlast the default two minutes.
+        export MAESTRO_DRIVER_STARTUP_TIMEOUT="${MAESTRO_DRIVER_STARTUP_TIMEOUT:-300000}"
         status=0
         dp_maestro_test "$DEVICE_PREVIEW_UDID" "$out" "$FLOW" "$APP_ID" || status=$?
         echo "device-preview: flow exit status $status"

@@ -74,6 +74,9 @@ version prefix such as `26`), `memory` and `attempts` (Android).
   flow that keeps passing only on a later attempt has a cause: look for it.
 - **Why a flow failed.** After each failed attempt the job log prints the
   errors of Maestro's debug log.
+- **iOS driver start.** Maestro gets five minutes to start its iOS driver, not
+  its default two: a loaded hosted Mac can need more ("iOS driver not ready in
+  time"). `MAESTRO_DRIVER_STARTUP_TIMEOUT` in the job's `env` overrides it.
 - **Licences.** The Android action accepts the Android SDK licences inside its
   throwaway container. Nothing is published from it.
 - **Secrets.** The actions need none. Do not pass any: screenshots and logs of
